@@ -1,0 +1,37 @@
+Description: fix crash when fontconfig fallback pattern has no charset
+ QFontEngineMultiFontConfig::shouldLoadFontEngineForCharacter() passed
+ the address of an uninitialized FcCharSet* to FcPatternGetCharSet()
+ and then called FcCharSetHasChar() on it without checking the result.
+ A pattern returned by FcFontMatch() is not guaranteed to carry an
+ FC_CHARSET element: fontconfig treats the charset as optional, and
+ caches produced by other fontconfig builds (e.g. a bundled snapshot
+ that indexed .woff/.woff2 files it could not parse as empty patterns)
+ can legally serve charset-less patterns. In that case the uninitialized
+ pointer is dereferenced inside FcCharSetHasChar() and the process
+ crashes with SIGSEGV; builds hardened with
+ -ftrivial-auto-var-init=pattern crash deterministically at 0xfefe...
+ .
+ Initialize the pointer and check the FcPatternGetCharSet() result.
+ When no charset can be obtained, keep the optimistic default (load the
+ engine) exactly as we already do when no match pattern is available,
+ so glyph coverage is decided by the font engine itself.
+Origin: upstream, https://code.qt.io/cgit/qt/qtbase.git/commit/?id=80ddc8dee6a05cd6
+Last-Update: 2026-11-07
+
+--- a/src/platformsupport/fontdatabases/fontconfig/qfontenginemultifontconfig.cpp
++++ b/src/platformsupport/fontdatabases/fontconfig/qfontenginemultifontconfig.cpp
+@@ -61,9 +61,11 @@ bool QFontEngineMultiFontConfig::shouldL
+     bool charSetHasChar = true;
+     FcPattern *matchPattern = getMatchPatternForFallback(at - 1);
+     if (matchPattern != nullptr) {
+-        FcCharSet *charSet;
+-        FcPatternGetCharSet(matchPattern, FC_CHARSET, 0, &charSet);
+-        charSetHasChar = FcCharSetHasChar(charSet, ucs4);
++        FcCharSet *charSet = nullptr;
++        if (FcPatternGetCharSet(matchPattern, FC_CHARSET, 0, &charSet) == FcResultMatch
++            && charSet != nullptr) {
++            charSetHasChar = FcCharSetHasChar(charSet, ucs4);
++        }
+     }
+ 
+     return charSetHasChar;
