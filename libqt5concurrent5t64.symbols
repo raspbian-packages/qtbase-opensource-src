@@ -1,0 +1,41 @@
+# SymbolsHelper-Confirmed: 5.15.19 alpha amd64 arm64 armhf hppa hurd-amd64 hurd-i386 i386 loong64 m68k powerpc ppc64 ppc64el riscv64 s390x sh4 sparc64 x32
+libQt5Concurrent.so.5 libqt5concurrent5t64 #MINVER#
+| libqt5concurrent5t64 #MINVER#, qtbase-abi-5-15-19
+* Build-Depends-Package: qtbase5-dev
+ Qt_5@Qt_5 5.6.0~beta
+ (symver)Qt_5_PRIVATE_API 0 1
+ _ZN12QtConcurrent16BlockSizeManager13timeAfterUserEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16BlockSizeManager14timeBeforeUserEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16BlockSizeManager9blockSizeEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16BlockSizeManagerC1Ei@Qt_5 5.0.2
+ _ZN12QtConcurrent16BlockSizeManagerC2Ei@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase10isCanceledEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase10threadExitEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase11startThreadEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase12startThreadsEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase13startBlockingEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase13waitForResumeEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase15handleExceptionERK10QException@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase16setProgressRangeEii@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase16setProgressValueEi@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase18threadThrottleExitEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase19startSingleThreadedEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase19startThreadInternalEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase23acquireBarrierSemaphoreEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase26isProgressReportingEnabledEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBase3runEv@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBaseC1Ev@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBaseC2Ev@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBaseD0Ev@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBaseD1Ev@Qt_5 5.0.2
+ _ZN12QtConcurrent16ThreadEngineBaseD2Ev@Qt_5 5.0.2
+ _ZN12QtConcurrent18BlockSizeManagerV213timeAfterUserEv@Qt_5 5.6.0~rc
+ _ZN12QtConcurrent18BlockSizeManagerV214timeBeforeUserEv@Qt_5 5.6.0~rc
+ _ZN12QtConcurrent18BlockSizeManagerV29blockSizeEv@Qt_5 5.6.0~rc
+ _ZN12QtConcurrent18BlockSizeManagerV2C1Ei@Qt_5 5.6.0~rc
+ _ZN12QtConcurrent18BlockSizeManagerV2C2Ei@Qt_5 5.6.0~rc
+ (optional=templinst|subst)_ZSt13__adjust_heapIPd{ssize_t}dSt4lessIvEEvT_T0_S4_T1_T2_@Qt_5 5.15.19
+ (optional=templinst)_ZSt13__heap_selectIPdSt4lessIvEEvT_S3_S3_T0_@Qt_5 5.15.19
+ _ZTIN12QtConcurrent16ThreadEngineBaseE@Qt_5 5.0.2
+ _ZTSN12QtConcurrent16ThreadEngineBaseE@Qt_5 5.0.2
+ _ZTVN12QtConcurrent16ThreadEngineBaseE@Qt_5 5.0.2
