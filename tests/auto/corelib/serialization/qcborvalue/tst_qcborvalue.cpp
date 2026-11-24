@@ -106,6 +106,7 @@ private slots:
     void fromCborStreamReaderByteArray();
     void fromCborStreamReaderIODevice_data() { fromCbor_data(); }
     void fromCborStreamReaderIODevice();
+    void fromCborTooLargeLength();
     void validation_data();
     void validation();
     void extendedTypeValidation_data();
@@ -2025,6 +2026,28 @@ void tst_QCborValue::validation_data()
         QTest::addRow("very-large-array-no-overflow") << raw("\x9b\x07\xff\xff\xff" "\xff\xff\xff\xff" "\0\0");
         QTest::addRow("very-large-array-overflow") << raw("\x9b\x40\0\0\0" "\0\0\0\0" "\0\0");
     }
+}
+
+void tst_QCborValue::fromCborTooLargeLength()
+{
+    if (std::numeric_limits<qsizetype>::max() <= std::numeric_limits<int>::max())
+        QSKIP("qsizetype does not allow lengths that do not fit in an int");
+
+    // Deliberately not NUL-terminated: before the fix, int(len) wrapped to a
+    // negative value and QByteArray fell back to strlen(), reading past the
+    // end of this buffer (and copying whatever followed it into the value).
+    const char data[2] = { '\x61', '\x41' };    // text string of length 1
+    const qsizetype len = qsizetype(std::numeric_limits<int>::max()) + 1;
+
+    QCborParserError error = {};
+    QCborValue decoded = QCborValue::fromCbor(data, len, &error);
+    QCOMPARE(error.error, QCborError::DataTooLarge);
+    QVERIFY(decoded.isNull());
+
+    QCborParserError byteError = {};
+    decoded = QCborValue::fromCbor(reinterpret_cast<const quint8 *>(data), len, &byteError);
+    QCOMPARE(byteError.error, QCborError::DataTooLarge);
+    QVERIFY(decoded.isNull());
 }
 
 void tst_QCborValue::validation()

@@ -43,6 +43,7 @@
 #include <QtCore/qbytearray.h>
 #include <QtCore/qdatetime.h>
 #include <QtCore/qcborcommon.h>
+#include <limits>
 #if QT_CONFIG(regularexpression)
 #  include <QtCore/qregularexpression.h>
 #endif
@@ -292,9 +293,25 @@ public:
     static QCborValue fromCbor(QCborStreamReader &reader);
     static QCborValue fromCbor(const QByteArray &ba, QCborParserError *error = nullptr);
     static QCborValue fromCbor(const char *data, qsizetype len, QCborParserError *error = nullptr)
-    { return fromCbor(QByteArray(data, int(len)), error); }
+    {
+        // QByteArray sizes are ints in Qt 5, so refuse a length that does not
+        // fit instead of letting int(len) wrap around to a negative value:
+        // QByteArray would then fall back to strlen(), reading past the end
+        // of the caller's buffer and copying the trailing bytes into the
+        // decoded value.
+        if (Q_UNLIKELY(len > qsizetype(std::numeric_limits<int>::max()))) {
+            if (error) {
+                error->offset = 0;
+                error->error.c = QCborError::DataTooLarge;
+            }
+            return QCborValue(QCborValue::Null);
+        }
+        return fromCbor(QByteArray(data, int(len)), error);
+    }
     static QCborValue fromCbor(const quint8 *data, qsizetype len, QCborParserError *error = nullptr)
-    { return fromCbor(QByteArray(reinterpret_cast<const char *>(data), int(len)), error); }
+    {
+        return fromCbor(reinterpret_cast<const char *>(data), len, error);
+    }
 #endif // QT_CONFIG(cborstreamreader)
 #if QT_CONFIG(cborstreamwriter)
     QByteArray toCbor(EncodingOptions opt = NoTransformation);
