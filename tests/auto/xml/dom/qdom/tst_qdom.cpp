@@ -107,6 +107,8 @@ private slots:
     void germanUmlautToFile() const;
     void setInvalidDataPolicy() const;
     void crashInSetContent() const;
+    void invalidCharDataInSetContent() const;
+    void invalidCharDataInSetContent_data() const;
     void doubleNamespaceDeclarations() const;
     void setContentQXmlReaderOverload() const;
     void toStringWithoutNewlines() const;
@@ -1896,6 +1898,66 @@ void tst_QDom::crashInSetContent() const
 
     QCOMPARE(docImport.setContent(QLatin1String("<a:>text</a:>"), true), false);
     QVERIFY(docImport.setContent(QLatin1String("<?xml version=\"1.0\"?><e/>")));
+}
+
+void tst_QDom::invalidCharDataInSetContent_data() const
+{
+    QTest::addColumn<QByteArray>("input");
+    QTest::addColumn<bool>("parsed");
+    QTest::addColumn<QString>("document");
+
+    QTest::newRow("control")
+            << QByteArray("<r><before/><a>TextNode</a><after/></r>") << true
+            << QString("<r><before/><a>TextNode</a><after/></r>");
+    // Unlike Qt 6, whose QXmlStreamReader hands out the "te" before the
+    // invalid character, the SAX parser used here by QDom drops the whole
+    // text node, so <a> stays empty.
+    QTest::newRow("text-with-nul")
+            << QByteArray("<r><before/><a>te") + '\0' + "xt</a><after/></r>" << false
+            << QString("<r><before/><a/></r>");
+    QTest::newRow("cdata")
+            << QByteArray("<r><before/><![CDATA[da") + '\0' + "ta]]><after/></r>" << false
+            << QString("<r><before/></r>");
+    QTest::newRow("comment")
+            << QByteArray("<r><before/><!-- co") + '\0' + "m --><after/></r>" << false
+            << QString("<r><before/></r>");
+    QTest::newRow("pi-data")
+            << QByteArray("<r><before/><?pi da") + '\0' + "ta?><after/></r>" << false
+            << QString("<r><before/></r>");
+    QTest::newRow("start-element")
+            << QByteArray("<r><before/><a") + '\0' + "b/><after/></r>" << false
+            << QString("<r><before/></r>");
+    QTest::newRow("nul-at-end")
+            << QByteArray("<r><before/><before2/></r>") + '\0' << false
+            << QString("<r><before/><before2/></r>");
+}
+
+void tst_QDom::invalidCharDataInSetContent() const
+{
+    QFETCH(QByteArray, input);
+    QFETCH(bool, parsed);
+    QFETCH(QString, document);
+
+    struct RestoreInvalidDataPolicy {
+        QDomImplementation::InvalidDataPolicy policy;
+        ~RestoreInvalidDataPolicy() { QDomImplementation::setInvalidDataPolicy(policy); }
+    } restore = { QDomImplementation::invalidDataPolicy() };
+
+    QDomImplementation::setInvalidDataPolicy(QDomImplementation::ReturnNullNode);
+
+    QDomDocument doc;
+    QString errorMsg;
+    int errorLine = 0;
+    int errorColumn = 0;
+    const bool result = doc.setContent(input, true, &errorMsg, &errorLine, &errorColumn);
+
+    QCOMPARE(result, parsed);
+    if (!parsed) {
+        QVERIFY(!errorMsg.isEmpty());
+        QCOMPARE(errorLine, 1);
+        QVERIFY(errorColumn > 0);
+    }
+    QCOMPARE(doc.toString(-1), document);
 }
 
 void tst_QDom::doubleNamespaceDeclarations() const

@@ -387,6 +387,8 @@ bool QDomBuilder::characters(const QString &characters, bool cdata)
     } else {
         n.reset(doc->createTextNode(characters));
     }
+    if (!n)
+        return false;
     n->setLocation(locator->line(), locator->column());
     node->appendChild(n.data());
     n.take();
@@ -409,6 +411,8 @@ bool QDomBuilder::processingInstruction(const QString &target, const QString &da
 bool QDomBuilder::skippedEntity(const QString &name)
 {
     QDomNodePrivate *n = doc->createEntityReference(name);
+    if (!n)
+        return false;
     n->setLocation(locator->line(), locator->column());
     node->appendChild(n);
     return true;
@@ -442,6 +446,8 @@ bool QDomBuilder::comment(const QString &characters)
 {
     QDomNodePrivate *n;
     n = doc->createComment(characters);
+    if (!n)
+        return false;
     n->setLocation(locator->line(), locator->column());
     node->appendChild(n);
     return true;
